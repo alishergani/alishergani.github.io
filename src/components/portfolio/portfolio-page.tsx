@@ -337,7 +337,7 @@ export function PortfolioPage() {
               Open to opportunities
             </h2>
             <p className="mt-3 text-lg text-slate-300">Remote | EU | International</p>
-            <p className="mt-2 text-sm text-portfolio-muted">Telegram: @alishermeldebek</p>
+            <p className="mt-2 text-sm text-portfolio-muted">Telegram: @alisher_meldebek</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 className={primaryButtonClass}
@@ -352,7 +352,7 @@ export function PortfolioPage() {
               </a>
               <a
                 className={secondaryButtonClass}
-                href="https://t.me/alishermeldebek"
+                href="https://t.me/alisher_meldebek"
                 target="_blank"
                 rel="noreferrer"
               >
