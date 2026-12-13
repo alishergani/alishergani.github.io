@@ -1,375 +1,144 @@
 "use client";
 
-import { motion } from "framer-motion";
-import Image from "next/image";
-import { AnimatedEntrance } from "./animated-entrance";
-import { SectionContainer } from "./section-container";
+import { useEffect, useRef, useState } from "react";
+import { content, type Lang } from "@/content/content";
+import { startEngine, type Engine } from "./engine";
 
-const metrics = [
-  { label: "Years Experience", value: "6+" },
-  { label: "Products Built", value: "4+" },
-  { label: "Industries", value: "3" },
-  { label: "Features Shipped", value: "100+" },
-];
-
-const skillGroups = [
-  {
-    title: "Frontend Engineering",
-    items: [
-      "React",
-      "TypeScript",
-      "Next.js",
-      "JavaScript",
-      "SSR",
-      "ISR",
-      "SSG",
-      "Dynamic Rendering",
-      "Server Components",
-      "Performance Optimization",
-    ],
-  },
-  {
-    title: "Architecture & Scale",
-    items: [
-      "Frontend Architecture",
-      "Microfrontends",
-      "Nx Monorepo",
-      "single-spa",
-      "Shared Type Contracts",
-      "Caching Strategy",
-      "SEO at Scale",
-      "Release Stability",
-    ],
-  },
-  {
-    title: "Backend & Integrations",
-    items: ["Node.js", "NestJS", "BFF", "REST API", "GraphQL", "Cross-team Delivery"],
-  },
-  {
-    title: "Leadership & Process",
-    items: [
-      "Code Review",
-      "Mentoring",
-      "Architecture Decisions",
-      "Technical Discovery",
-      "Feature Ownership",
-      "Engineering Collaboration",
-    ],
-  },
-];
-
-const experiences = [
-  {
-    company: "DAR",
-    role: "Senior Frontend Developer",
-    period: "Jan 2026 — Present",
-    subtitle: "React • Nx • single-spa • NestJS",
-    responsibilities: [
-      "Developed React microfrontends",
-      "Built backend and BFF services",
-      "Supported WordPress projects (SOLO)",
-      "Maintained shared TypeScript contracts",
-      "Participated in architecture decisions",
-      "Improved release stability",
-      "Collaborated cross-functionally to deliver features reliably",
-    ],
-  },
-  {
-    company: "Alatau City Market (ex Jusan)",
-    role: "Senior Frontend Developer",
-    period: "Apr 2024 — Sep 2025",
-    subtitle: "Travel Platform",
-    responsibilities: [
-      "Developed product features",
-      "Mentored developers",
-      "Conducted code reviews",
-      "Participated in architecture discussions",
-      "Improved maintainability and team delivery workflows",
-    ],
-  },
-  {
-    company: "Kaspi.kz",
-    role: "Frontend Developer",
-    period: "Jun 2022 — Jan 2023",
-    subtitle: "Marketplace",
-    responsibilities: [
-      "Worked with MithrilJS",
-      "Maintained legacy systems",
-      "Improved code quality",
-      "Delivered features within a large fintech ecosystem",
-    ],
-  },
-];
-
-const projects = [
-  { title: "AI Interview Assistant", stack: "React + OpenAI" },
-  { title: "Travel Platform", stack: "Next.js + TypeScript" },
-  { title: "LMS Platform", stack: "Nx + single-spa" },
-];
-
-const navLinks = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
-  { label: "Contact", href: "#contact" },
-];
-
-const primaryButtonClass =
-  "inline-flex items-center justify-center rounded-xl border border-portfolio-accent/70 bg-portfolio-accent px-5 py-3 text-sm font-semibold text-slate-950 transition hover:-translate-y-0.5 hover:bg-sky-300";
-const secondaryButtonClass =
-  "inline-flex items-center justify-center rounded-xl border border-portfolio-border bg-white/5 px-5 py-3 text-sm font-semibold text-portfolio-text transition hover:-translate-y-0.5 hover:border-portfolio-accent/70 hover:text-sky-200";
+const STORAGE_KEY = "portfolio-lang";
 
 export function PortfolioPage() {
+  const [lang, setLang] = useState<Lang>("en");
+  const langRef = useRef<Lang>("en");
+  const engine = useRef<Engine | null>(null);
+  const c = content[lang];
+
+  // restore the saved language, or follow the browser the first time
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const pick: Lang = saved === "ru" || saved === "en" ? saved : navigator.language.toLowerCase().startsWith("ru") ? "ru" : "en";
+    if (pick !== "en") setLang(pick);
+  }, []);
+
+  useEffect(() => {
+    langRef.current = lang;
+    document.documentElement.lang = lang;
+    engine.current?.refresh();
+  }, [lang]);
+
+  useEffect(() => {
+    const fam = (v: string) => getComputedStyle(document.body).getPropertyValue(v).trim() || "sans-serif";
+    engine.current = startEngine(() => content[langRef.current], {
+      disp: fam("--font-unbounded"),
+      body: fam("--font-onest"),
+    });
+    return () => engine.current?.destroy();
+  }, []);
+
+  const switchLang = (l: Lang) => {
+    localStorage.setItem(STORAGE_KEY, l);
+    setLang(l);
+  };
+
   return (
-    <main className="relative overflow-hidden pb-20">
-      <div className="pointer-events-none absolute inset-x-0 top-[-260px] h-[520px] bg-accent-radial" />
+    <>
+      <nav aria-label={c.navLabel}>
+        <a href="#hero">alishergani</a>
+        <div>
+          <a href="#way">{c.nav.way}</a>
+          <a href="#now" className="hide">{c.nav.now}</a>
+          <a href="#skills" className="hide">{c.nav.skills}</a>
+          <a href="#tsec">{c.nav.term}</a>
+          <a href="#contact" className="hide">{c.nav.contact}</a>
+          <button className="btn lang" onClick={() => switchLang(lang === "en" ? "ru" : "en")} aria-label={lang === "en" ? "Переключить на русский" : "Switch to English"}>
+            <b>{lang.toUpperCase()}</b> / {lang === "en" ? "RU" : "EN"}
+          </button>
+          <button className="btn" id="openT" style={{ padding: "5px 10px", font: "400 12px var(--mono)" }}>
+            &gt;_ <kbd>⌘K</kbd>
+          </button>
+        </div>
+      </nav>
 
-      <SectionContainer id="home" className="pt-6 sm:pt-8">
-        <AnimatedEntrance>
-          <div className="relative min-h-[86vh] overflow-hidden rounded-3xl border border-white/10 bg-portfolio-card">
-            <div className="absolute inset-0 bg-[linear-gradient(110deg,rgba(15,23,42,0.88),rgba(15,23,42,0.64)),radial-gradient(circle_at_70%_20%,rgba(56,189,248,0.22),transparent_40%),linear-gradient(180deg,rgba(15,23,42,0.2),rgba(15,23,42,0.75)),url('/hero-bg.svg')] bg-cover bg-center" />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent" />
+      <header id="hero">
+        <h1>Alisher Meldebek</h1>
+        <canvas id="pc" aria-hidden="true" />
+        <p>
+          <b>{c.role}</b>
+          {c.heroRest}
+        </p>
+        <div className="row">
+          <a className="btn main" href="#way">{c.ctaRide}</a>
+          <a className="btn" href="https://alishergani.github.io/mycv.pdf" target="_blank" rel="noreferrer">{c.ctaCv}</a>
+        </div>
+        <div className="facts">
+          {c.facts.map((f) => (
+            <div key={f.b}><b>{f.b}</b><span>{f.s}</span></div>
+          ))}
+        </div>
+      </header>
 
-            <header className="relative z-10 flex items-center justify-between px-6 pt-6 sm:px-10 sm:pt-8">
-              <p className="text-sm font-medium tracking-[0.16em] text-white/90">ALISHER MELDEBEK</p>
-              <nav className="hidden items-center gap-6 md:flex">
-                {navLinks.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    className="text-xs uppercase tracking-[0.18em] text-slate-200/85 transition hover:text-white"
-                  >
-                    {item.label}
-                  </a>
+      <section id="way" aria-label={c.wayLabel}>
+        <div className="stick">
+          <canvas id="mc" aria-hidden="true" />
+          <div className="head"><h2>{c.wayTitle}</h2><p className="dim">{c.wayHint}</p></div>
+          <article className="card" id="card" aria-live="polite" />
+          <div className="dots" id="dots" />
+        </div>
+      </section>
+
+      <section className="sec wrap" id="now">
+        <h2>{c.nowTitle}</h2>
+        <p className="dim">{c.nowIntro}</p>
+        <div className="grid">
+          {c.nowCards.map((a) => (
+            <article key={a.h}><h3>{a.h}</h3><p>{a.p}</p><span>{a.s}</span></article>
+          ))}
+        </div>
+      </section>
+
+      <section className="sec wrap" id="skills">
+        <h2>{c.skillsTitle}</h2>
+        <p className="dim">{c.skillsHint}</p>
+        <div className="grid">
+          {c.skillGroups.map((g) => (
+            <article key={g.h}>
+              <h3>{g.h}</h3>
+              <ul className="tags">
+                {g.tags.map((t) => (
+                  <li key={t.t} className={t.new ? "new" : undefined}>{t.t}</li>
                 ))}
-              </nav>
-            </header>
-
-            <div className="relative z-10 flex min-h-[70vh] flex-col items-center justify-center px-6 pb-16 pt-12 text-center sm:px-10">
-              <div className="h-28 w-28 overflow-hidden rounded-full border-2 border-white/70 bg-slate-900/70 shadow-glow sm:h-32 sm:w-32">
-                <Image
-                  src="/avatar.jpeg"
-                  alt="Alisher Meldebek portrait"
-                  width={128}
-                  height={128}
-                  className="h-full w-full object-cover"
-                  priority
-                />
-              </div>
-
-              {/* <p className="mt-7 inline-flex rounded-full border border-white/20 bg-black/20 px-4 py-1 text-xs font-medium uppercase tracking-[0.24em] text-slate-200">
-                Senior Frontend Engineer
-              </p> */}
-
-              <h1 className="mt-6 max-w-4xl text-4xl font-semibold leading-tight text-white sm:text-6xl">
-                Senior Frontend Dev
-              </h1>
-
-              <p className="mt-6 max-w-3xl text-lg leading-relaxed text-slate-200/90">
-              Building fintech, travel and scalable web platforms.
-                6+ years of experience delivering production-grade products across fintech, travel,
-                LMS and marketplace domains. Worked with DAR • Kaspi.kz • Jusan Market • Jusan Travel • Kassa24.
-              </p>
-
-              <div className="mt-10 flex flex-wrap justify-center gap-3">
-                <a
-                  className={primaryButtonClass}
-                  href="https://www.linkedin.com/in/alisher-meldebek-293099216/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  LinkedIn
-                </a>
-                <a
-                  className={secondaryButtonClass}
-                  href="https://github.com/alishergani"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  GitHub
-                </a>
-                <a className={secondaryButtonClass} target="_blank" href="/mycv">
-                  CV
-                </a>
-                <a className={secondaryButtonClass} href="#contact">
-                  Contact
-                </a>
-              </div>
-            </div>
-          </div>
-        </AnimatedEntrance>
-
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {metrics.map((item, index) => (
-            <AnimatedEntrance key={item.label} delay={index * 0.08}>
-              <div className="rounded-2xl border border-portfolio-border bg-portfolio-card p-6 shadow-[0_14px_50px_rgba(2,6,23,0.45)]">
-                <p className="text-3xl font-semibold text-white">{item.value}</p>
-                <p className="mt-2 text-sm text-portfolio-muted">{item.label}</p>
-              </div>
-            </AnimatedEntrance>
+              </ul>
+            </article>
           ))}
         </div>
-      </SectionContainer>
+      </section>
 
-      <SectionContainer id="about" className="pt-28">
-        <AnimatedEntrance>
-          <h2 className="text-3xl font-semibold text-white sm:text-4xl">About</h2>
-          <p className="mt-6 max-w-4xl text-lg leading-relaxed text-portfolio-muted">
-            I&apos;m a Senior Frontend Engineer with 6+ years of experience building fintech,
-            marketplace, travel and LMS products. I specialize in React, TypeScript, frontend
-            architecture, microfrontends and performance optimization. Currently working on LMS
-            systems within Nx monorepo architecture, contributing to frontend systems, backend
-            integrations and engineering practices. I actively mentor engineers, lead code reviews
-            and contribute to architecture decisions across teams.
-          </p>
-          <p className="mt-4 max-w-4xl text-base leading-relaxed text-slate-300">
-            I design rendering strategies based on product goals and traffic patterns: SSR for
-            dynamic and personalized experiences, ISR for high-traffic pages with freshness
-            requirements, and SSG for fast static delivery. This approach improves Core Web Vitals,
-            SEO visibility and release confidence.
-          </p>
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {skillGroups.map((group) => (
-              <div
-                key={group.title}
-                className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm"
-              >
-                <p className="text-sm font-semibold uppercase tracking-[0.14em] text-portfolio-accent">
-                  {group.title}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {group.items.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-full border border-white/12 bg-slate-900/60 px-3 py-1.5 text-sm font-medium text-slate-200"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
+      <section className="sec wrap" id="tsec">
+        <h2>{c.termTitle}</h2>
+        <p className="dim">{c.termHint1} <kbd>⌘K</kbd> {c.termHint2} <kbd>Ctrl K</kbd>.</p>
+        <div id="slot">
+          <div className="term" id="term">
+            <header><i /><i /><i /> visitor@alisher: ~</header>
+            <div id="out" role="log" tabIndex={0} />
+            <div className="chips" id="chips" />
+            <label className="line">
+              ❯
+              <input id="cmd" aria-label={c.termAria} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="help" />
+            </label>
           </div>
-        </AnimatedEntrance>
-      </SectionContainer>
-
-      <SectionContainer id="experience" className="pt-28">
-        <AnimatedEntrance>
-          <h2 className="text-3xl font-semibold text-white sm:text-4xl">Experience</h2>
-        </AnimatedEntrance>
-        <div className="relative mt-10 space-y-6 border-l border-white/10 pl-6 sm:pl-10">
-          {experiences.map((item, index) => (
-            <AnimatedEntrance key={`${item.company}-${item.period}`} delay={index * 0.06}>
-              <div className="relative rounded-2xl border border-portfolio-border bg-portfolio-card p-7">
-                <div className="absolute -left-[34px] top-10 h-3 w-3 rounded-full bg-portfolio-accent shadow-glow sm:-left-[46px]" />
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-portfolio-accent">
-                  {item.company}
-                </p>
-                <h3 className="mt-2 text-2xl font-semibold text-white">{item.role}</h3>
-                <p className="mt-1 text-sm text-portfolio-muted">
-                  {item.subtitle} • {item.period}
-                </p>
-                <ul className="mt-6 space-y-2 text-sm text-slate-300 sm:text-base">
-                  {item.responsibilities.map((responsibility) => (
-                    <li key={responsibility} className="flex gap-2">
-                      <span className="mt-1 text-portfolio-accent">•</span>
-                      <span>{responsibility}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </AnimatedEntrance>
-          ))}
         </div>
-        <AnimatedEntrance delay={0.25}>
-          <p className="mt-8 text-sm text-portfolio-muted">
-            Earlier experience: Kassa24 (Frontend Developer, payment integrations and widgets),
-            iBEC Systems (Junior Software Engineer).
-          </p>
-        </AnimatedEntrance>
-      </SectionContainer>
+      </section>
 
-      {/* <SectionContainer id="projects" className="pt-28">
-        <AnimatedEntrance>
-          <h2 className="text-3xl font-semibold text-white sm:text-4xl">Projects</h2>
-        </AnimatedEntrance>
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {projects.map((item, index) => (
-            <AnimatedEntrance key={item.title} delay={index * 0.08}>
-              <motion.article
-                whileHover={{ y: -6 }}
-                transition={{ duration: 0.25, ease: "easeOut" }}
-                className="overflow-hidden rounded-2xl border border-portfolio-border bg-portfolio-card"
-              >
-                <div className="relative h-44 border-b border-white/10 bg-gradient-to-br from-sky-500/20 via-slate-900 to-cyan-400/10">
-                  <div className="absolute inset-4 rounded-xl border border-white/10 bg-white/5" />
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-semibold text-white">{item.title}</h3>
-                  <p className="mt-2 text-sm text-portfolio-muted">{item.stack}</p>
-                </div>
-              </motion.article>
-            </AnimatedEntrance>
-          ))}
+      <footer id="contact">
+        <h2>{c.contactTitle}</h2>
+        <p className="dim">alishermeldebek@gmail.com</p>
+        <div className="row">
+          <a className="btn main" href="https://t.me/alialishersher" target="_blank" rel="noreferrer">Telegram</a>
+          <a className="btn" href="https://www.linkedin.com/in/alisher-meldebek-293099216/" target="_blank" rel="noreferrer">LinkedIn</a>
+          <a className="btn" href="https://github.com/alishergani" target="_blank" rel="noreferrer">GitHub</a>
+          <a className="btn" href="mailto:alishermeldebek@gmail.com">{c.mail}</a>
         </div>
-      </SectionContainer> */}
-
-      <SectionContainer id="philosophy" className="pt-28">
-        <AnimatedEntrance>
-          <div className="glass rounded-3xl p-8 sm:p-12">
-            <h2 className="text-3xl font-semibold text-white sm:text-4xl">Engineering Philosophy</h2>
-            <p className="mt-6 max-w-4xl text-lg leading-relaxed text-slate-300">
-              Strong products are built where technology and people work together. I believe
-              engineering is not only about writing code but also about building systems, processes
-              and teams that scale.
-            </p>
-          </div>
-        </AnimatedEntrance>
-      </SectionContainer>
-
-      <SectionContainer id="contact" className="pt-28">
-        <AnimatedEntrance>
-          <div className="rounded-3xl border border-portfolio-accent/30 bg-gradient-to-r from-sky-400/10 via-slate-900 to-cyan-300/10 p-8 sm:p-12">
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-portfolio-accent">
-              Contact
-            </p>
-            <h2 className="mt-4 text-4xl font-semibold text-white sm:text-5xl">
-              Open to opportunities
-            </h2>
-            <p className="mt-3 text-lg text-slate-300">Remote | EU | International</p>
-            <p className="mt-2 text-sm text-portfolio-muted">Telegram: @alisher_meldebek</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                className={primaryButtonClass}
-                href="https://www.linkedin.com/in/alisher-meldebek-293099216/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                LinkedIn
-              </a>
-              <a className={secondaryButtonClass} href="mailto:alishermeldebek@gmail.com">
-                Email
-              </a>
-              <a
-                className={secondaryButtonClass}
-                href="https://t.me/alisher_meldebek"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Telegram
-              </a>
-              <a
-                className={secondaryButtonClass}
-                href="https://github.com/alishergani"
-                target="_blank"
-                rel="noreferrer"
-              >
-                GitHub
-              </a>
-            </div>
-          </div>
-        </AnimatedEntrance>
-      </SectionContainer>
-    </main>
+      </footer>
+      <dialog id="dlg" aria-label="Terminal" />
+    </>
   );
 }
