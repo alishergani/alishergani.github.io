@@ -100,7 +100,7 @@ export function startEngine(getC: () => Content, fonts: { disp: string; body: st
       const x = i * GAP, k = Math.max(0, 1 - Math.abs(x - cam) / GAP), z = 26 + j.h * (0.3 + 0.7 * k), hot = k > 0.5;
       items.push([x - 2.2, () => {
         box(x, -2.2, 0.75, z, hot ? "#ffc0ad" : "#55609f", hot ? "#b43e24" : "#272e58", hot ? "#ff5c38" : "#384074", hot ? "#ffe9b0" : "#8a96d855");
-        const [tx, ty] = iso(x, -2.2, z + 34); m.font = `600 13px ${fonts.body}`; m.textAlign = "center"; m.fillStyle = hot ? "#fff" : "#9aa0b8"; m.fillText(j.n, tx, ty);
+        const [tx, ty] = iso(x, -2.2, z + 34); m.font = `600 13px ${fonts.body}`; m.textAlign = "center"; m.fillStyle = hot ? "#fff" : "#9aa0b8"; if (w > 620 || ty > 150) m.fillText(j.n, tx, ty); // keep labels out from under the heading on phones
       }]);
     });
     poly([iso(cam - 40, -0.8), iso(cam + 40, -0.8), iso(cam + 40, 0.8), iso(cam - 40, 0.8)], "#171b2e");

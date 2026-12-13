@@ -69,6 +69,6 @@ dialog::backdrop{background:rgba(3,4,8,.75);backdrop-filter:blur(4px)}
 .tags li.new{border-color:var(--mint);color:var(--mint)}
 #now{padding-bottom:20px}
 footer{padding:20px 20px 80px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center}
-@media(max-width:620px){.facts{grid-template-columns:repeat(2,1fr)}nav .hide{display:none}.card{left:12px;width:calc(100% - 24px);bottom:48px;padding:14px 16px}.card ul{font-size:13.5px}}
-.lang{font:400 12px var(--mono);padding:5px 10px}
+@media(max-width:620px){.facts{grid-template-columns:repeat(2,1fr)}nav .hide{display:none}.card{left:12px;width:calc(100% - 24px);bottom:48px;padding:14px 16px}.card ul{font-size:13.5px}nav{padding:10px 14px;gap:8px}nav div{gap:12px}nav kbd{display:none}}
+.lang{font:400 12px var(--mono);padding:5px 10px;white-space:nowrap}
 .lang b{color:var(--mint)}
